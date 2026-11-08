@@ -1,6 +1,6 @@
 # String
-- == compares references
-- .equals() compares values
+    == compares references
+    .equals() compares values
 
 ## String Pool
 - Java stored String literals in the String Pool.
