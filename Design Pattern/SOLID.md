@@ -78,6 +78,26 @@ class Ostrich extends Bird{
 }
 ```
 
+Solution:
+
+```java
+class Bird {
+}
+
+interface Flyable {
+    void fly();
+}
+
+class Sparrow extends Bird implements Flyable {
+    public void fly() {
+        System.out.println("Flying");
+    }
+}
+
+class Ostrich extends Bird {
+}
+```
+
 # I -Interface Segregation
 - Maintain an interface a specific.
 - Don't force a class to implement methods it doesn't need.
