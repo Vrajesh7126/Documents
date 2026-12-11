@@ -33,44 +33,8 @@ FROM emp_view;
 
 
 # INDEX
-- Helps to find the data faster.
-- Oracle Automatically create INDEX for the column with the constraint **Primary Key & UNIQUE**.
-- Without index, it checks every row (O(n) time complexity) called Full Table Scan.
-- Use B-Tree to search the data using an index (O(log n)).
-
-Syntax :
-
-```sql
-CREATE INDEX <index_name>
-ON <table_name>(<column_name>)
-```
-
-```sql
--- Create an index for employee name
-CREATE INDEX edx_emp_name    
-ON Employee(emp_name)
-```
-
-- Create an index on column that frequently used in **WHERE, JOIN, ORDER BY, GROUP BY**.
-
-- **When I use INDEX for any column :**
-
-| SQL Clause | Why index helps                                           |
-| ---------- | --------------------------------------------------------- |
-| `WHERE`    | Finds matching rows quickly.                              |
-| `JOIN`     | Finds matching rows in another table quickly.             |
-| `ORDER BY` | May avoid an expensive sort because the index is ordered. |
-| `GROUP BY` | May reduce or eliminate sorting before grouping.          |
-
-- **Where should we not use INDEX :**
-    - Small tables
-    - Column that change very frequently (`INSERT`, `UPDATE`, `DELETE`), because maintaining during the modification cost high to maintain it's indexing.
-    - Column with very few unique values (like gender, status)
-
-- **Types of Indexes:**
-    - B-Tree Index
-    - Unique Index
-    - Composte Index (Combination on multiple columns)
+- Oracle automatically creates an INDEX for columns with the **PRIMARY KEY & UNIQUE** constraints.
+- Full details (B-Tree, syntax, WHERE/JOIN/ORDER BY/GROUP BY usage, when not to use, types): see [Indexing.md](Indexing.md).
 
 
 # SEQUENCE

@@ -191,7 +191,7 @@ CROSS JOIN Department d
 ```
 
 ## JOIN FETCH
-- Solve N+1 Query problem.
+- Solve N+1 Query problem (details, `@EntityGraph` alternative and `LazyInitializationException`: see [ORM.md](../Spring%20Boot/ORM.md#fetch-types-eager-vs-lazy)).
 
 ```java
 public interface EmployeeRepository extends JpaRepository<Employee, Long>{
