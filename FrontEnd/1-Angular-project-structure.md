@@ -1,5 +1,8 @@
 # Node.js
-- Allows to runs the Javascript outside the browser.
+- Angular project contains Typescript.
+- Typescript compile into Javascript.
+- Node.js allows to runs the Javascript outside the browser.
+- npm comes with Node.js.
 
 # npm
 - Use npm to **install Angular** and **other packages** your project needs.
@@ -9,7 +12,7 @@
 - `npm test` : Runs the project's tests.
 
 # Angular CLI
-- Install Angular CLI globally, and then you can use a commands of an angular
+- Install Angular CLI globally, and then you can use a commands of an angular.
 
 ```bash
 npm install -g @angular/cli

@@ -1,6 +1,6 @@
 # Component
 - Reusable piece of UI.
-- Command : `ng generate component <component-name>` or `ng g c <component-name>`
+- **Command** : `ng generate component <component-name>` or `ng g c <component-name>`
 - Structure :
     - HTML
     - CSS
@@ -33,9 +33,13 @@
     ```
 
 - You can create dynamic template using the `Interpolation ({{ }})` which display the data from `Component` to `HTML`.
-- Can use variables ({{ name }}), expression ({{ 10 + 20 }}), object properties ({{ user.name }}), method ({{ getName() }}).
+- Can use 
+    - variables `({{ name }})`
+    - Expression `({{ 10 + 20 }})`
+    - Object properties `({{ user.name }})` 
+    - Method `({{ getName() }})`
 
-# Peoperty Binding
+# Property Binding
 - Used to set HTML element's property from the component.
 - Property like `Image souce(src)`, `Hyperlink(href)`, `Input value(value)`, `Button disabled(disabled)`.
 - `TS` → `HTML`
@@ -74,8 +78,8 @@
 
 # Two way binding
 - Keeps `Component` and `HTML Input` synchronized.
-- Property Binding + Event Binding.
-- Mainly used in forms.
+- **Property Binding** + **Event Binding**.
+- **Use case :** Mainly used in forms.
 - Import `FormsModule`, this enable `ngModel`.
 - Example :
     ```ts
@@ -89,7 +93,7 @@
     ```
 
 # Directive
-- Change Behaviour or Appearance of the HTML elements (Make HTML dynamic).
+- Change Behaviour or **Appearance of the HTML** elements (Make HTML dynamic).
 
 ## Component Directive
 - Every Component is a directive, angular is replace is replace it with the component code.
@@ -97,9 +101,41 @@
 ## Structural Directive
 - ***ngIf** 
     - Can be used with `else` and `ng-template`.
+
+```ts
+// component.ts
+isLoggedIn = true;
+
+// component.html
+<h1 *ngIf="isLoggedIn">
+    Welcome User!
+</h1>
+```
+
 - ***ngFor** 
-    - Modern angular has `@for`.
     - Suppose array has 2 elements and the array was changed, Angular automatically updates the UI by detecting the array changes.
+    - Modern angular has `@for`.
+
+```ts
+// component.ts
+users = ['Vrajesh', 'Rahul', 'Amit']
+
+// component.html
+<ul>
+    <li *ngFor="let user of users">
+        {{ user }}
+    </li>
+</ul>
+```
+
+For new `@For`
+
+```ts
+@for(user of users; track user.id){
+    <li>{{ user.name }}</li>
+}
+```
+
 - ***ngSwitch**
     - Modern angular supports `@switch`, `@case` & `@default`.
 
