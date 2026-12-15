@@ -27,20 +27,21 @@ ngOnDestroy()
 ## Constructor
 - Typescript's part (not an angular's part)
 - Performs a dependency injection.
-- Initialize an onject.
+- Initialize an object.
 - Create the component.
 
 ## ngOnInit()
 - Calls after creating and initializing the component.
 - Load initial data.
 - Call backend API.
+- Can **subscribe to observables**.
 
 ## ngOnChange()
-- Call when @Input data was changed by parent to the child.
+- Call when `@Input` data was changed by parent to the child.
 - Used in child component.
-- provides SimpleChanges to see the previous and current values.
+- provides `SimpleChanges` to see the previous and current values.
 
-```java
+```ts
 export class childComponent{
     @Input
     childName! : string;
@@ -57,10 +58,10 @@ export class childComponent{
 
 ## ngOnDestroy()
 - Call just before removing component.
-- To unsubscribe the observable.
+- To **unsubscribe the observable**.
 - In modern, use async pipe (subscribe when component is created and unsubscrie when destroy)
 
-```java
+```ts
 // To implement OnDestroy is not compulsory
 export class myComponent implements OnDestroy {
 
@@ -71,8 +72,8 @@ export class myComponent implements OnDestroy {
 ```
 
 ## ngDoCheck()
-- Called during every **change detection run**.
-- Used to perform custom change detection logic because Angular's default change detection covers only when reference was changed.
+- Called during every **change detection run**, and change detection runs when something happens inside the component.
+- Inside the function, we can perform custom logic what actually changed in the component and based on that can take necessary actions.
 
 ## ngAfterContentInit()
 - Called once after content projected through `<ng-content>` is initialized.
@@ -95,7 +96,6 @@ Card:
 After Angular puts:
 ```html
 <p>Hello Vrajesh</p>
-</div>
 ```
 
 into `<ng-content>`, `ngAfterContentInit()` will be called.

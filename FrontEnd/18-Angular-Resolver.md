@@ -1,4 +1,7 @@
-**Resolver :** Router mechanism that fetches/prepares required route data BEFORE the component is activated.
+**Resolver :**
+- Generally what happens that the component has been created and then we fetches the required data.
+- But what if data fetching takes time or data is not exist yet? then it doesn't make sense to create the component.
+- For this solution, we've used Resolver which fetches the data and then component gets created.
 
 ## Without Resolver
 
@@ -9,7 +12,7 @@ Angular creates EmployeeComponent  ← Component is ACTIVE
        ↓
 Component calls API
        ↓
-Data arrives
+Data arriving (can take time)
        ↓
 UI displays employee
 ```
@@ -47,7 +50,7 @@ Configure the Route
 }
 ```
 
-Create a Resolver
+**Resolver**
 
 ```ts
 export const EmployeeResolver: ResolveFn<Employee> = (route) => {
@@ -61,6 +64,8 @@ export const EmployeeResolver: ResolveFn<Employee> = (route) => {
 };
 ```
 
+**Service**
+
 ```ts
 @Injectable({ providedIn: 'root' })
 export class EmployeeService {
@@ -69,10 +74,27 @@ export class EmployeeService {
 
     // The service calls the API
     getEmployee(id: number) {
-    return this.http.get<Employee>(`/api/employees/${id}`);
+       return this.http.get<Employee>(`/api/employees/${id}`);
     }
 }
 ```
 
+**Component**
 
-The key `employee: EmployeeResolver` means Before activating the `EmployeeComponent`, Angular will use the `EmployeeResolver`.
+```ts
+constructor(private route: ActivatedRoute) {}
+
+ngOnInit() {
+       const employee = this.route.snapshot.data['employee'];
+
+       console.log(employee);
+}
+```
+
+- `ActivatedRoute` gives the information about current URL.
+- It provides:
+       - Route param.
+       - Query param.
+       - Data passed by a Resolver.
+- `EmployeeResolver` fetch the employee data from the `EmployeeService` and store it into the `employee`.
+- At `Component`, that data is available through `ActivatedRoute`'s `employee` property.

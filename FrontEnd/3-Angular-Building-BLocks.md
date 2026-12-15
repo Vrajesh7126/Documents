@@ -136,8 +136,32 @@ For new `@For`
 }
 ```
 
+`track` is used to uniquely identify items in the list for better performance when the array changes.
+
 - ***ngSwitch**
     - Modern angular supports `@switch`, `@case` & `@default`.
+
+```ts
+// component.ts
+role = 'admin';
+
+// component.html
+<div [ngSwitch]="role">
+
+    <p *ngSwitchCase="'admin'">Welcome Admin!</p>
+    <p *ngSwitchCase="'user'">Welcome User!</p>
+    <p *ngSwitchDefault>Welcome Guest!</p>
+
+</div>
+```
+
+```ts
+@switch (role) {
+    @case ('admin') {  <p>Welcome Admin!</p> }
+    @case ('user') {  <p>Welcome User!</p> }
+    @default {  <p>Welcome Guest!</p> }
+}
+```
 
 ## Attribute Directive
 - **ngClass** : Adds a CSS class dynamically.

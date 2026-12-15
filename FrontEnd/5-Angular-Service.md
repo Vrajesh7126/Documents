@@ -1,6 +1,6 @@
 # Service
 - Command to create a Service : `ng generate service <service-name>` or `ng g s <service-name>`
-- Can call the backend API or perform a can execute a business logic.
+- Can call the **backend API** or perform a **business logic**.
 - Example :
 
 ```ts
@@ -15,13 +15,14 @@ export class EmployeeService {
 }
 ```
 
-# Injectable
-- `@Injectable` means this class can be participate in DI, it doesn't create an object, it only indicate this class is available in DI system.
+# @Injectable({ providedIn:'root' })
+- `@Injectable` : Means this class can be participate in DI, it doesn't create an object, it only indicate this class is available in DI system.
 - `root` : Create a singleton instance of this class with `providedIn:'root'`
+
 - Angular class which use the `@Injectable({ providedIn:'root' })` :
     - **Service**
-    - **Guard:** Used by Router internally (Will see in future, once it will be cover, remove from here)
-    - **Resolver:** Used by Router internally (Will see in future, once it will be cover, remove from here)
+    - **Guard:** Used by **Router** internally
+    - **Resolver:** Used by Router internally.
     - **Interceptor:** Used by HTTP System internally (Will see in future, once it will be cover, remove from here)
 
 # Dependency Injection (DI)
@@ -39,8 +40,8 @@ export class EmployeeComponent {
 - Use case:
     - **Service**
     - **HttpClient** (Will see in future, once it will be cover, remove from here)
-    - **Router** (Will see in future, once it will be cover, remove from here)
-    - **ActivatedRoute** (Will see in future, once it will be cover, remove from here)
+    - **Router**
+    - **ActivatedRoute**
     - **FormBuilder** (Will see in future, once it will be cover, remove from here)
     - **CustomServices** (Will see in future, once it will be cover, remove from here)
 
@@ -59,7 +60,11 @@ Modern approach Angular 14+.
 
 **Real world use case :**
 
-There is no class or constructor at **Funtional Interceptor** or **Functional Guard** or **Functional Resolver** so we can use `inject()`.
+- There is no class or constructor at 
+    - **Functional Guard**
+    - **Funtional Interceptor**
+    - **Functional Resolver**
+- so we can use `inject()`.
 
 ```ts
 export const authInterceptor: HttpInterceptorFn = (req, next) => {

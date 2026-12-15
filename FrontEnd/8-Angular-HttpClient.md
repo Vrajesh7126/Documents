@@ -34,9 +34,11 @@ export class EmployeeComponent {
 
 # RxJS
 
+A JavaScript library.
+
 ## Observable
-- Observable is an object that produces the data over time.
-- In `HttpClient`, `this.http.get(...)` returns `Observable<Employee[]>`, not `Employee[]`.
+- Observable represents a **Stream of asynchronous data**.
+- In `HttpClient` class, `get(...)` function returns `Observable<Employee[]>`, not `Employee[]`.
 - To receive the data from `Observable<Employee[]>`, need to `.subscribe()`.
 
 - Use cases:
@@ -46,7 +48,7 @@ export class EmployeeComponent {
     - **Subject** : By subscribe to it, component will receive the emitted data
 
 ## subscribe()
-- While `get(...)` it will not call Http request, while `subscribe()` Http request will be called.
+- `get(...)` doesn't send HTTP request, `subscribe()` sends the HTTP request.
 - subscribe is not get the data immedietly, subscribe means it start listening to this Observable, once data will be prepared then subscribe will receive it.
 - If data receives, call `next` & `complete`.
 - If error occurs, call `error`.
@@ -78,7 +80,7 @@ export class EmployeeComponent {
 - Http is respond a one value(Promise is also valid for it), but it still uses Observable to maintain the consistency across the programming model.
 
 ## RxJS Operators
-- Operators are functions that process data emitted by an Observable.
+- Used to **transform**, **filter** or **combine data** from Observable.
 - Operators are used with `pipe()`.
 - `pipe()` is a method that chain multiple RxJS operators together.
 - Output of one operator becomes an input of the next.
@@ -164,17 +166,19 @@ this.searchControl.valueChanges
 ## Subject
 - A Subject is also an Observable, so you can subscribe to it and receive the data it emits.
 - Subject is both:
-    - An Observable (You can subscribe to it and receive its emitted values)
-    - An Observer (You can send values to it using next(), error(), or complete())
+    - **Obserable :** Produced data and provides it to subscribers.
+    - **Observer :** Receives data using `next()`, `error()`, `complete()`
 
 ```ts
 // Subject can provide both Observable and Observer
 const subject = new Subject<string>();
 
+// Subscriber receives data from next (Observable)
 subject.subscribe(value => {
   console.log(value);
 });
 
+// Subject receives data (Observer)
 subject.next("Hello");
 
 // If we only want to expose a Observable functionality not Observer's functionality

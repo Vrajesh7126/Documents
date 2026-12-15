@@ -35,17 +35,21 @@ Flow
 ```text
 Parent Component
 
-↓
+    ↓
 
 <app-card>
 
-↓
+    ↓
 
 <ng-content>
 
-↓
+    ↓
 
 Card Component
+
+    ↓
+
+ngAfterContentInit()
 ```
 
 **Real World use case :**

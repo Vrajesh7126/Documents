@@ -1,7 +1,7 @@
 # Routing (Navigation Between Pages)
 - Mapping between URL and Component.
 - It will navigate to the component based on the URL.
-- Uses `<router-outlet>` as the placeholder.
+- Uses `<router-outlet>`(Contains at `app.component.html`) as the placeholder.
 - Use `routerLink` for navigation.
 - Define Routes :
 
@@ -29,8 +29,8 @@ export const routes = [
 
 # Router
 - Controls Application navigation.
-- Router class provided by `DI`.
-- Instead of `routerLink`, we can navigate uing `Router` class's `navigate` function. 
+- `Router` class provided by `DI`.
+- Instead of `routerLink`, we can navigate using `Router` class's `navigate()` function. 
 - Sometimes user don't want to navigate by clicking a button or something else, when operation like login success or delete data completed, user want to navigate to the other page/component, so for it, this is useful.
 
 ```ts
@@ -61,6 +61,7 @@ viewEmployee(id: Number){
 
 - How to read a param :
 - Angular provides `ActivatedRoute` by `DI`.
+
 ```ts
 import {ActivatedRoute} from '@angular/router';
 
@@ -73,7 +74,7 @@ ngOnInit(){
     // Can use the id
     console.log(id);
 
-    // Subscribe to it
+    // Subscribe to it using Observable
     this.route.params.subscribe(params => {
         console.log(params['id']);  // While id will be change, get the call here
     })    
