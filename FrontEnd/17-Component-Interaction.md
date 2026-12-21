@@ -1,12 +1,13 @@
 # @ViewChild
 
-We can Transfer a data using `@Input` and `@Output` decorator between Parent & Child, but can not call a function using it from Parent to Child.
+- We can Transfer a data using `@Input` and `@Output` decorator between Parent & Child, but can not call a function using it from Parent to Child.
+- For that we can use `@ViewChild` decorator to get a reference to the child component and call its methods directly from the parent component.
 
-For that we can use `@ViewChild` decorator to get a reference to the child component and call its methods directly from the parent component.
+## 1. Access Child Method from Parent
 
-**1. Access Child Method from Parent**
+### Parent Component
 
-Parent HTML
+**parent.component.html**
 
 ```html
 <app-child></app-child>
@@ -14,7 +15,7 @@ Parent HTML
 <button (click)="reset()">Reset</button>
 ```
 
-Parent Component (TypeScript)
+**parent.component.ts**
 
 ```ts
 @ViewChild(ChildComponent) 
@@ -25,9 +26,15 @@ reset() {
 }
 ```
 
-Child Component
+### Child Component
+
+**child.component.ts**
 
 ```ts
+@Component({
+  selector: 'app-child',
+  templateUrl: './child.component.html'
+})
 export class ChildComponent {
   someMethod() {
     console.log('Method called from parent component');
@@ -35,9 +42,11 @@ export class ChildComponent {
 }
 ```
 
-**2. Access Child HTML Element from Parent**
+## 2. Access Child HTML Element from Parent
 
-Parent Component
+### Parent Component
+
+**parent.component.ts**
 
 ```ts
 // Angular returns an ElementRef pointing to the DOM element
@@ -49,7 +58,9 @@ ngAfterViewInit() {
 }
 ```
 
-Child HTML
+### Child Component
+
+**child.component.html**
 
 ```html
 <!-- This is a Template Reference Variable -->
@@ -60,14 +71,16 @@ Child HTML
 
 It gives all matching children.
 
-Parent HTML
+### Parent HTML
+
+**parent.component.html**
 
 ```html
 <app-child></app-child>
 <app-child></app-child>
 ```
 
-Parent Component (TypeScript)
+**parent.component.ts**
 
 ```ts
 @ViewChildren(ChildComponent) 
@@ -78,13 +91,31 @@ ngAfterViewInit() {
 }
 ```
 
+## Child Component
+
+**child.component.ts**
+
+```ts
+@Component({
+  selector: 'app-child',
+  templateUrl: './child.component.html'
+})
+export class ChildComponent {
+  someMethod() {
+    console.log('Method called from parent component');
+  }
+}
+```
+
 `QueryList` contains all the child components that match the selector passes to `@ViewChildren`.
 
 # @ContentChild
 
-Accesses content projected from the parent using `<ng-content>`.
+- Accesses content projected from the parent using `<ng-content>`.
 
-Parent HTML
+### Parent HTML
+
+**parent.component.html**
 
 ```html
 <app-card>
@@ -92,7 +123,26 @@ Parent HTML
 </app-card>
 ```
 
-Child Component (HTML)
+**parent.component.ts**
+
+```ts
+@Component({
+  selector: 'app-parent',
+  templateUrl: './parent.component.html'
+})
+export class ParentComponent {
+  @ContentChild('title') 
+  title!: ElementRef;
+
+  ngAfterContentInit() {  // Use this to access the projected element after Angular initializes content.
+    console.log(this.title.nativeElement.textContent);
+  }
+}
+```
+
+### Child Component
+
+**child.component.html**
 
 ```html
 <div class="card">
@@ -100,28 +150,30 @@ Child Component (HTML)
 </div>
 ```
 
-Parent Component (TypeScript)
+**child.component.ts**
 
 ```ts
-@ContentChild('title') 
-title!: ElementRef;
+@Component({
+  selector: 'app-card',
+  templateUrl: './card.component.html'
+})
+export class CardComponent { }
 ```
 
-Angular finds:
+Angular finds
 
 ```ts
 <h2 #title>Employee</h2>
 ```
 
-even through it was written by the parent, because it was projected into `<ng-content>`.
+- even through it was written by the parent, because it was projected into `<ng-content>`.
 
-**Difference:** If my component create this element? Use `@ViewChild`. If the element is projected from the parent, use `@ContentChild`.
+**Note:** If my component creates this element, use `@ViewChild`. If the element is projected from the parent, use `@ContentChild`.
 
 # TemplateRef
 
-A `TemplateRef` is Angular's representation of an `<ng-template>`. 
-
-`<ng-template>` does not render immediately.It stores a reusable block of HTML that can be rendered later or multiple times.
+- A `TemplateRef` is Angular's representation of an `<ng-template>`. 
+- `<ng-template>` does not render immediately. It stores a reusable block of HTML that can be rendered later or multiple times.
 
 Component HTML
 
@@ -138,9 +190,9 @@ Component TypeScript
 template!: TemplateRef<any>;
 ```
 
-Now `template` refer to that stored HTML.
+- Now `template` refer to that stored HTML.
 
-We can render it programatically as below:
+- We can render it programatically as below:
 
 ```ts
 import { ViewContainerRef } from '@angular/core';
@@ -156,7 +208,7 @@ Angular internally use it at `*ngIf`, `*ngFor` & `*ngSwitch`.
 
 ## ng-container (Grouping Elements Without Adding Extra DOM Nodes)
 
-`<ng-container>` is used to group elements without creating an actual HTML element.
+- `<ng-container>` is used to group elements without creating an actual HTML element.
 
 ```html
 <div *ngIf="isLoggedIn">
@@ -165,16 +217,8 @@ Angular internally use it at `*ngIf`, `*ngFor` & `*ngSwitch`.
 </div>
 ```
 
-```html
-<div *ngIf="isLoggedIn">
-  <p>Welcome</p>
-  <button>Logout</button>
-</div>
-```
-
-This works, but Angular create an extra `<div>` element in the DOM.
-
-It can affect layout.
+- This works, but Angular create an extra `<div>` element in the DOM.
+- It can affect layout.
 
 ```html
 <ng-container *ngIf="isLoggedIn">
@@ -190,13 +234,12 @@ Result in the browser
 <button>Logout</button>
 ```
 
-Using `<ng-container>` instead of `<div>` will avoid adding this extra element.
-
-There is no `<ng-container>` element in the final HTML, so no effect on the layout.
+- Using `<ng-container>` instead of `<div>` will avoid adding this extra element.
+- There is no `<ng-container>` element in the final HTML, so no effect on the layout.
 
 **Structural Directives Limitation :**
 
-Angular allows only one structural directive per element.
+- Angular allows only one structural directive per element.
 
 ```html
 <li *ngFor="let employee of employees"
@@ -285,4 +328,3 @@ this.container.createComponent(EmployeeComponent);
 ```
 
 Real World use case: Based on the used selection, we can create a component dynamically.
-

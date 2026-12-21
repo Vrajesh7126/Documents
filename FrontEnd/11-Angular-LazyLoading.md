@@ -1,6 +1,6 @@
 # Lazy Loading
-- Instead of loading all the component initially, load when needed and visited by the user.
-- Once it loaded lazily then it stores into the browser caches and keeps the loaded code, and If user request after it then it is loaded from this cache, instead of doing the netwrok call again.
+- Instead of loading all the component initially, **load when needed** and visited by the user.
+- Once it loaded lazily then it stores into the browser caches and keeps the loaded code, and If user request after it then it is loaded from this cache, instead of doing the network call again.
 
 - instead of :
 ```ts
@@ -10,16 +10,50 @@
 }
 ```
 
+## Module based (Old Approach)
+
+- In Angular, a Module is a container that groups related components, directives, pipes and services together.
+
+Example:
+
+- Suppose you have an Employee feature containing:
+    - EmployeeComponent
+    - EmployeeListComponent
+    - EmployeeDetailsComponent
+
+**employee.module.ts**
+
 ```ts
-// Old Approach
+@NgModule({
+    declarations: [
+        EmployeeComponent,
+        EmployeeListComponent,
+        EmployeeDetailsComponent
+    ],
+    imports: [
+        CommonModule
+    ]
+})
+export class EmployeeModule {}
+```
+
+```ts
 {
     path: 'employees',
     loadChildren: () => 
-        import('./employee/employee.module')
+        import('./employee/employee.module')    // indicates employee.module.ts file
             .then(m => m.EmployeeModule)
 }
+```
 
-// New Approach
+- When someone visits `/employees`, Angular loads `EmployeeModule` lazily.
+- `import()` dynamically loads the TypeScript file when needed.
+
+## Component based (New Approach) (Angular 15 & above)
+
+- Modern Angular prefer standalone components.
+
+```ts
 {
     path: 'employees',
     loadComponent: () =>
@@ -28,121 +62,89 @@
 }
 ```
 
-# Route Level Lazy Loading
-- Angular loads the components when user visits its route.
-- Instead of putting all these routes inside `app.routes.ts`, Angular lets you move them into their own file, where `app.routes.ts` is the main route file.
-
-```ts
-// employee.routes.ts
-export const employeeRoutes: Routes = [
-  {
-    path: '',
-    loadComponent: () =>
-      import('./employee-list.component')
-        .then(c => c.EmployeeListComponent)
-  },
-  {
-    path: 'add',
-    loadComponent: () =>
-      import('./employee-add.component')
-        .then(c => c.EmployeeAddComponent)
-  },
-  {
-    path: 'edit/:id',
-    loadComponent: () =>
-      import('./employee-edit.component')
-        .then(c => c.EmployeeEditComponent)
-  },
-  {
-    path: 'details/:id',
-    loadComponent: () =>
-      import('./employee-details.component')
-        .then(c => c.EmployeeDetailsComponent)
-  }
-];
-```
-
-```ts
-// app.routes.ts
-{
-    path: 'employees',
-    loadChildren: () => 
-        import('./employee/employee.routes')
-            .then(r => r.employeeRoutes)
-}
-```
-
-- Each feature manage it's own routes,
-```
-app.routes.ts
-│
-├── employee.routes.ts
-├── product.routes.ts
-├── order.routes.ts
-├── admin.routes.ts
-└── report.routes.ts
-```
-
 - **loadComponent** : Means don't load it now, load when user navigates to `/employees`.
 
-# OG-Angular Module
-- Imagine a feature, Employee Feature
+# Lazy Loading of Child Routes using Standalone Components
+
+- Instead of keeping all routes in app.routes.ts, we can organize them into separate feature-based routing files (e.g., `employee.routes.ts` and `product.routes.ts`).
+- `app.routes.ts` acts as the main routing file and connects these feature routes.
+- Used for **better code organization and maintainability**.
+
+**Project Structure**
 
 ```
-employee
-│
-├── employee.module.ts
-├── employee-routing.module.ts
-├── employee.component.ts
-├── employee.component.html
-├── employee.component.css
-└── employee.service.ts
+app/
+ ├── app.routes.ts
+ ├── employee/
+ │    └── employee.routes.ts
+ └── product/
+      └── product.routes.ts
 ```
 
-## employee.component.ts
-- This is the main file of your component.
+**Main routing (app.routes.ts)**
 
 ```ts
-@component({
-    selector: 'app-employee',
-    templateUrl: './employee.component.html',
-    styleUrls: ['./employee.component.css']
-})
-export class EmployeeComponent {}
-```
-
-## employee.module.ts
-- This file indicates, This Employee feature contains these components and needs these modules.
-
-```ts
-@NgModule({
-    declarations: [         // declaration means this are the Components, directives and Pipes that belongs to this module
-        EmployeeComponent
-    ],
-    imports: [              // imports import the feature
-        CommonModule,
-        EmployeeRoutingModule
-    ]
-})
-```
-
-## employee-routing.module.ts
-- Suppose user opens `/employees`, which component should I display, this file answers that.
-
-```ts
-const routes = [
+export const routes: Routes = [
     {
-        path: '',
-        component: EmployeeComponent
+        path: 'employees',
+        loadChildren: () => 
+            import('./employee/employee.routes')
+                .then(m => m.employeeRoutes)
+    },
+    {
+        path: 'products',
+        loadChildren: () =>
+            import('./product/product.routes')
+                .then(m => m.productRoutes)
     }
 ];
 ```
 
-## employee.service.ts
-- Calls the Backend APIs.
+-Here `loadChildren` in standalone mode loads a child route configuration.
 
-### **Note**
-- Since **Angular 17+**, new projects use Standlone Components by default.
-- In that there is no `employee.module.ts`.
-- Each component declare it's own component.
-- Lazy loading directly loads the component instead of `EmployeeModule`.
+**Employee routing (employee.routes.ts)**
+
+```ts
+export const employeeRoutes: Routes = [
+    {
+        path: '',
+        loadComponent: () =>
+            import('./employee-list.component')
+                .then(m => m.EmployeeListComponent)
+    },
+    {
+        path: 'add',
+        loadComponent: () =>
+            import('./employee-add.component')
+                .then(m => m.EmployeeAddComponent)
+    }
+];
+```
+
+**Product routing (product.routes.ts)**
+
+```ts
+export const productRoutes: Routes = [
+    {
+        path: '',
+        loadComponent: () =>
+            import('./product-list.component')
+                .then(m => m.ProductListComponent)
+    },
+    {
+        path: 'add',
+        loadComponent: () =>
+            import('./product-add.component')
+                .then(m => m.ProductAddComponent)
+    }
+];
+```
+
+How URL will work:
+
+| URL              | Routing file       | Component loaded      |
+| ---------------- | ------------------ | --------------------- |
+| `/employees`     | employee.routes.ts | EmployeeListComponent |
+| `/employees/add` | employee.routes.ts | EmployeeAddComponent  |
+| `/products`      | product.routes.ts  | ProductListComponent  |
+| `/products/add`  | product.routes.ts  | ProductAddComponent   |

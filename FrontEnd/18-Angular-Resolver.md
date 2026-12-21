@@ -93,8 +93,8 @@ ngOnInit() {
 
 - `ActivatedRoute` gives the information about current URL.
 - It provides:
-       - Route param.
-       - Query param.
-       - Data passed by a Resolver.
-- `EmployeeResolver` fetch the employee data from the `EmployeeService` and store it into the `employee`.
+       - **Route param**.
+       - **Query param**.
+       - **Data passed by a Resolver**.
+- `EmployeeResolver` fetches the employee data from the `EmployeeService` and stores it into the `employee`.
 - At `Component`, that data is available through `ActivatedRoute`'s `employee` property.

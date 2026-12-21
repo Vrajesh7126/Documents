@@ -15,7 +15,7 @@ export const authInterceptor: HttpInterceptorFn = (
 };
 ```
 
-- HtppRequest is `immutable`, so we can not modify the request after creating it, so we can modify/add into HttpRequest by `request.clone()`.
+- HttpRequest is **immutable**, so we can not modify the request after creating it, so we can modify/add into HttpRequest by `request.clone()`.
 
 ```ts
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
@@ -32,8 +32,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
 - Need to register an interceptor, so angular can applies it
 
+**app.config.ts**
+
 ```ts
-//app.config.ts
 providers: [
     provideHttpClient(
         withInterceptors([
@@ -49,7 +50,8 @@ providers: [
 
 ## Response
 
-- Responce to the Interceptor from the backend
+- Responce to the Interceptor from the backend.
+- `pipe()` is used to handle the response and catch an error.
 
 ```ts
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
@@ -65,9 +67,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 ```
 
 ## Handling an Errors
-It can handle all HTTP errors at one place.
-
-Every API call does same repetative thing again and again
+- It can handle all HTTP errors at one place.
+- Every API call does same repetative thing again and again
 
 ```ts
 .subscribe({
@@ -76,7 +77,7 @@ Every API call does same repetative thing again and again
 })
 ```
 
-Intercetpor does it once
+Interceptor does it once
 
 ```ts
 return next(request).pipe(

@@ -83,3 +83,26 @@ showEmployee(empName: string){
     console.log(empName);
 }
 ```
+
+Conceptually, Angular's `EventEmitter` use the `Subject` to send events to its subscribers.
+
+Child:
+
+```ts
+class EventEmitter<T>  extends Subject<T> {
+
+    emit(value: T) {
+        super.next(value);
+    }
+}
+```
+
+Parent:
+
+```ts
+const eventEmitter = employeeListComponent.name;
+
+eventEmitter.subscribe(value => {
+    console.log(value);
+});
+```

@@ -26,7 +26,7 @@ export class EmployeeComponent {
         this.service.
             getEmployee().
             subscribe(data => {
-            // get the data here...
+                // get the data here...
             })
     }
 }
@@ -34,21 +34,49 @@ export class EmployeeComponent {
 
 # RxJS
 
-A JavaScript library.
+- A JavaScript library.
+- Used to handle **asynchronous data and events over time**.
 
 ## Observable
 - Observable represents a **Stream of asynchronous data**.
 - In `HttpClient` class, `get(...)` function returns `Observable<Employee[]>`, not `Employee[]`.
 - To receive the data from `Observable<Employee[]>`, need to `.subscribe()`.
-
 - Use cases:
     - **HttpClient**
     - **ActivatedRoute**
-    - **EventEmitter (@Output)** => Internally use Observable
+    - **EventEmitter (@Output)** : Internally use Subject, Subject use Observable
     - **Subject** : By subscribe to it, component will receive the emitted data
 
+Internal implementation of `Observable`:
+
+```ts
+class Observable<T> {
+    // Store the producer function inside the Observable object
+    constructor(private producer: Function) {}
+
+    // Pass callback function to the producer function
+    subscribe(callback: (value: T) => void) {
+        this.producer(callback);
+    }
+}
+```
+
+Usage:
+
+```ts
+const observable = new Observable<number>((subscriber) => {
+    subscriber.next(1);
+    subscriber.next(2);
+});
+
+observable.subscribe(value => {
+    console.log(value);
+});
+```
+
 ## subscribe()
-- `get(...)` doesn't send HTTP request, `subscribe()` sends the HTTP request.
+- `get(...)` doesn't send HTTP request.
+- `subscribe()` sends the HTTP request.
 - subscribe is not get the data immedietly, subscribe means it start listening to this Observable, once data will be prepared then subscribe will receive it.
 - If data receives, call `next` & `complete`.
 - If error occurs, call `error`.
@@ -132,6 +160,8 @@ ngOnInit() {
 ## switchMap
 - When a new value comes, it cancles the previous one and switch to the latest one.
 
+Use case: 
+
 ```ts
 this.searchControl.valueChanges
     .pipe(
@@ -144,8 +174,24 @@ this.searchControl.valueChanges
     });
 ```
 
+Another use case: Suppose want to fetch employee and then, based on the response, fetch their department details.
+
+```ts
+ngOnInit() {
+  this.employeeService.getEmployees()
+    .pipe(
+        switchMap(employee => {
+            return this.departmentService.getDepartments(employee.departmentId);
+        })        
+    )
+    .subscribe(data => {
+      console.log(data);
+    });
+}
+```
+
 ## catchError
-- Use to handle an error while occurs in an Observable, such as HTTP request fail.
+- Use to handle an error.
 - We can handle an error within `subscribe(...)`, but `catchError()` catches errors before it reach to `subscribe()`, to reduce the repetation of the error handling.
 - It can `return of([])`, so `subscribe()` can receive `[]`  
 
@@ -159,9 +205,24 @@ this.searchControl.valueChanges
 )
 ```
 
-## async
+## async pipe
 - Solution of manually subscribing and unsubscribing from an Observable in a component.
 - Automatically subscribe when the component is initialized and unsubscribe when the component is destroyed.
+
+```ts
+export class EmployeeComponent {
+
+    employees$ = this.employeeService.getEmployees();
+
+    constructor(private employeeService: EmployeeService) {}
+}
+```
+
+```html
+<div *ngFor="let emp of employees$ | async">
+  {{ emp.name }}
+</div>
+```
 
 ## Subject
 - A Subject is also an Observable, so you can subscribe to it and receive the data it emits.
@@ -180,7 +241,9 @@ subject.subscribe(value => {
 
 // Subject receives data (Observer)
 subject.next("Hello");
+```
 
+```ts
 // If we only want to expose a Observable functionality not Observer's functionality
 const observable: Observable<string> = subject.asObservable();
 
@@ -195,12 +258,12 @@ observable.next("Hello");
 - After emitted a value to the Subject, If some component is subscribe to it, it will not receive the last omitted value.
 
 ### BehaviourSubject
-- Stores a latest value.
+- Stores a **latest value**.
 - Even through a someone subscribe later after value was omitted, it still receives the data.
 
 ### ReplaySubject
-- Stored last N values.
+- Stored **last N values**.
 - Even through a someone subscribe later after N values were omitted, it still receives last N values.
 
 ### AsyncSubject
-- Stored last value and emits only when `subject.complete()` called.
+- Stored **last value** and emits only when `subject.complete()` called.

@@ -2,77 +2,55 @@
 
 Shared Service + Signal does not provide answer to these questions.
 
-Solution: NgRx
+**Solution: NgRx**
 
-NgRx is not about storing the state, Signal already do that. NgRx is about controlling how state changes.
+- NgRx is not about storing the state, Signal already do that.
+- NgRx is **about controlling how state changes**.
 
 ## NgRx Architecture
 
 ```text
-Component
-
-↓
-
+    Component
+        |
 Dispatch Action
-
-↓
-
-Reducer
-
-↓
-
-Store Updated
-
-↓
-
-Component Automatically Updates
+        |
+        ↓
+    Reducer
+        |
+    Update State
+        |
+        ↓
+    Store
+        |
+    Selector
+        |
+        ↓
+    Component
+(UI Automatically Updates)
 ```
 
-## NgRx Building blocks
+**Why so many steps?**
 
-```text
-Action
-
-↓
-
-Reducer
-
-↓
-
-Store
-
-↓
-
-Selector
-
-↓
-
-Effect
-```
-
-Why so many steps?
-
-    Because every state changes is Predictable, Traceable, Debuggable, Reproducible
+- Because every state changes is Predictable, Traceable, Debuggable, Reproducible
 
 ## Store
 
-Holds shared application's state.
+- Holds shared **application's state**.
+- Every component reads this store.
 
-Every component reads this store.
-
-In Shared service, any component can update the value of the state, but In NgRx a component can not update the value state directly, it only can request to change, but it can read it.
+**Note :** In Shared service, any component can update the value of the state, but In NgRx a component can not update the value state directly, it only can request to change, but it can read it.
 
 ## Action
 
-An Action is a plain object that describes an event in the application. It **requests a state change** but does not change the Store itself.
+- An Action is a plain object that describes an event in the application. It **requests a state change** but does not change the Store itself.
+- Nothing will be changed until an Action is dispatched.
+- Action describe an event.
 
-Nothing will be changed until an Action is dispatched.
+**Example:**
 
-Action describe an event.
+**cart.actions.ts**
 
 ```ts
-// cart.actions.ts
-
 import { createAction } from '@ngrx/store';
 
 export const addToCart = createAction(
@@ -81,9 +59,9 @@ export const addToCart = createAction(
 );
 ```
 
-```ts
-// Dispatch it from component
+**Dispatching Action from Component**
 
+```ts
 this.store.dispatch(
     addToCart({productId: 101});
 )
@@ -99,29 +77,26 @@ this.store.dispatch(
 
 ## Reducers
 
-Actually updates the state.
-
-It is a function that Receives the current state, Receives an Action and Return a new state, they never modify the existing state.
+- Actually **updates the state**.
+- It is a function that receives the current state, receives an Action and returns a new state, they never modify the existing state.
 
 Flow
 
 ```text
-Current State
-
-+
-
-Action
-
-↓
-
-Reducer
-
-↓
-
-New State
+┌──────────────────────┐
+│    Current State     │
+│          +           │
+│        Action        │
+└──────────────────────┘
+           ↓
+        Reducer
+           ↓
+       New State
+           ↓
+   UI Automatically Updates
 ```
 
-Reducer code
+**Reducer code**
 
 ```ts
 export const cartReducer = createReducer(
@@ -136,11 +111,9 @@ export const cartReducer = createReducer(
 
 ## Selector
 
-Reading Data from the Store.
-
-A Selector is a function that extracts a specific piece of data from the Store.
-
-Selector encapsulates the Store structure. Instead os `store.count`, use `selectCart` directly.
+- **Reading Data from the Store.**
+- A Selector is a function that extracts a specific piece of data from the Store.
+- Selector encapsulates the Store structure. Instead os `store.count`, use `selectCart` directly.
 
 ```ts
 export const selectCart = createSelector(
@@ -150,7 +123,7 @@ export const selectCart = createSelector(
 ```
 
 ```ts
-// Read data through Compoennt using State
+// Read data through Component using State
 cartCount$ = this.store.select(selectCart);
 ```
 
@@ -158,34 +131,39 @@ cartCount$ = this.store.select(selectCart);
 
 ## Effects
 
-List for an Action & Handling API calls & Side Effects and dispatch another Action.
+- An Effect listen for an Action, performs a **side effect** (like an External Operations/API call), and then dispatches another action.
+- Asynchronous call.
 
-Asynchronous call.
-
-An Effect listen for an Action, performs a side effect (like an API call), and then dispatches another action.
-
-Complete Flow
+Complete Flow:
 
 ```text
-Component
-    │
-dispatch(loadEmployees)
-    ▼
-Effect
-    │
-GET /employees
-    ▼
-Spring Boot
-    ▼
-loadEmployeesSuccess(data)
-    ▼
-Reducer
-    ▼
-Store
-    ▼
-Selector
-    ▼
-Component
+    Component
+        |
+    Dispatch Action
+        |
+        ↓
+┌─────────────────┐
+│     Effect      │
+│  (API Request)  │
+└─────────────────┘
+        |
+    Success / Failure
+        |
+        ↓
+    New Action
+        |
+        ↓
+┌─────────────────┐
+│     Reducer     │
+│ (Updates State) │
+└─────────────────┘
+        |
+        ↓
+    New State
+        |
+        ↓
+    UI Automatically
+        Updates
 ```
 
 **Why Dispatch another Action ? :** Because only Reducer can update the store. Effect does not update the store, and Reducer can only interact through an Action, so need to Dispatch an another action.

@@ -22,8 +22,8 @@ export class EmployeeService {
 - Angular class which use the `@Injectable({ providedIn:'root' })` :
     - **Service**
     - **Guard:** Used by **Router** internally
-    - **Resolver:** Used by Router internally.
-    - **Interceptor:** Used by HTTP System internally (Will see in future, once it will be cover, remove from here)
+    - **Resolver:** Used by **Router** internally.
+    - **Interceptor:** Used by **HTTP** System internally.
 
 # Dependency Injection (DI)
 - Instead of creating an object yourself, Angular creates it and gives it to you.

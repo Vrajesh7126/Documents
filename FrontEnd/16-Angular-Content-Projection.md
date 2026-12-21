@@ -1,12 +1,13 @@
-## Content Projection
+# Content Projection
 
-Angular provides `<ng-content>`.
+- Angular provides `<ng-content>`.
+- It means insert whatever parent component passes here.
 
-It means insert whatever parent component passes here.
+## **Example**
 
-Example
+### **Parent Component**
 
-Parent Component
+**parent.component.html**
 
 ```html
 <app-card>
@@ -14,7 +15,9 @@ Parent Component
 </app-card>
 ```
 
-Card Component
+### **Card Component**
+
+**card.component.html**
 
 ```html
 <div class="card">
@@ -22,7 +25,19 @@ Card Component
 </div>
 ```
 
-Result
+**card.component.ts**
+
+```ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-card',   // This should be match with parent.component.html's <app-card> tag
+  templateUrl: './card.component.html',
+})
+export class CardComponent {}
+```
+
+### **Result**
 
 ```html
 <div class="card">
@@ -30,25 +45,17 @@ Result
 </div>
 ```
 
-Flow
+**Flow**
 
 ```text
 Parent Component
-
     ↓
-
 <app-card>
-
     ↓
-
 <ng-content>
-
     ↓
-
 Card Component
-
     ↓
-
 ngAfterContentInit()
 ```
 
@@ -64,7 +71,7 @@ What if your component has multiple sections ?
 
 **Solution:** Use `<ng-content select="...">` to project content into specific sections of your component.
 
-Parent Component
+**Parent Component**
 
 ```html
 <app-card>
@@ -74,7 +81,7 @@ Parent Component
 </app-card>
 ```
 
-Child Component
+**Child Component**
 
 ```html
 <div class="card">
@@ -84,7 +91,7 @@ Child Component
 </div>
 ```
 
-Result
+**Result**
 
 ```html
 <div class="card">
@@ -102,7 +109,9 @@ Result
 <!-- Parent -->
 <ng-content select="[header]"></ng-content>
 ```
+
 Matches
+
 ```html
 <!-- Child -->
 <h2 header>Card Header</h2>

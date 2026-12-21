@@ -1,6 +1,6 @@
-**Angular state management** = It's a process of storing and sharing application data so that components stay synchronized without unnecessary API calls or duplicates state.
+**Angular state management :** It's a process of storing and sharing application data so that components stay synchronized without unnecessary API calls or duplicates state.
 
-**State** = Data your application is currently holding.
+**State :** Data your application is currently holding.
 
 ## 2 Types of state:
     
@@ -12,17 +12,14 @@
 
 ### 1. Signals (Simple Application)
 
-For small Application.
-
-Use when data belongs to one component only.
+- For small Application.
+- Use when data belongs to one component only.
 
 ### 2. Shared Service + Signals
 
-Medium Application.
-
-Use when multiple components need the same data.
-
-When signal updates stored in service class using `signal.set("Value")`, all component that was used this signal updates automatically.
+- Medium Application.
+- Use when multiple components need the same data.
+- When signal updates stored in service class using `signal.set("Value")`, all component that was used this signal updates automatically.
 
 ```text
 CartService
@@ -49,14 +46,14 @@ export class UserService {
 }
 ```
 
-Whenever user will be changed, all the components that uses this signal variable will be reflect automatically.
+- Whenever user will be changed, all the components that uses this signal variable will be reflect automatically. This is called **Single source of Truth**.
 
-This is called Single source of Truth.
-
-**@Injectable({
+```ts
+@Injectable({
     providedIn: 'root'
-})**
-creates a singleton UserService class for the whole application.
+})
+```
+- Creates a singleton `UserService` class for the whole application.
 
 ### 3. NgRx
 
