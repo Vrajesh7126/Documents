@@ -291,7 +291,7 @@ Common technologies:
 
 Spring Boot/Spring ecosystem examples:
 
-- `RestClient` : Sync call.
+- `RestClient` : Sync call. Get response on the same thread.
 
 ```java
 User user = restClient.get()
@@ -300,7 +300,7 @@ User user = restClient.get()
               .body(User.class)
 ```
 
-- `WebClient` : Async call.
+- `WebClient` : Async call. When request arrives, it could be redirected to the another thread.
 
 ```java
 Mono<User> user = webClient.get()
