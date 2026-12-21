@@ -14,7 +14,7 @@ void doSomething() throws IOException {
 
 It is getting rolled back.
 
-Spring skips the AOP when a function with an annotation `@Transactional` is called from within the same class.
+Spring skips the AOP when a function with an annotation `@Transactional` is called from within the same class (**self-invocation** — see [Self-Invocation](2-Servlets.md#self-invocation)).
 
 # Transaction Propagation
 

@@ -24,6 +24,54 @@ ON e.dept_id = d.dept_id
 ORDER BY d.dept_name ASC, e.salary DESC;
 ```
 
+# Pagination: OFFSET vs Cursor
+
+Example: `orders` table with **1 million** rows — fetch 20 rows near the end.
+
+## 1. Offset Pagination
+
+```sql
+SELECT *
+FROM orders
+ORDER BY id
+LIMIT 20 OFFSET 999980;
+```
+
+- DB starts reading from the **beginning**.
+- Skips 999,980 rows, then returns the next 20.
+- Even with an index, it still has to walk past all skipped rows → slow for deep pages.
+
+## 2. Cursor (Keyset) Pagination
+
+```sql
+SELECT *
+FROM orders
+WHERE id > 999980      -- last id of the previous page
+ORDER BY id
+LIMIT 20;
+```
+
+- DB uses the `id` index to **jump directly** to 999980.
+- Starts reading from the next row and returns 20 rows.
+
+## Comparison
+
+| Aspect | Offset | Cursor |
+|--------|--------|--------|
+| How it works | Skips previous rows | Starts after the last fetched row |
+| Performance on large data | Slower (deep pages) | Faster |
+| Jump to any page number | Yes | No (only next/previous) |
+| Consistency | Can skip/duplicate rows if data changes | Stable |
+| Use case | Small datasets | Large datasets |
+
+**Simple analogy** — finding page 999,980 in a book:
+- **OFFSET:** Start from page 1 and flip through 999,980 pages.
+- **CURSOR:** Use the index to jump directly to page 999,980.
+
+**Note:** `LIMIT ... OFFSET` is MySQL/PostgreSQL syntax. Oracle (12c+) uses `OFFSET 999980 ROWS FETCH NEXT 20 ROWS ONLY`.
+
+**Remember:** Offset = skip previous records. Cursor = start after the last fetched record → generally faster for large datasets.
+
 # DISTINCT
 - Remove duplicate rows from the result.
 - **GROUP BY** : Group rows, usually to perform the aggregate calculations.

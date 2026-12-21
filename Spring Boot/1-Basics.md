@@ -143,87 +143,60 @@ Meaning: "Only create the DataSource bean if a `DataSource` bean is already pres
     - Dependencies → ...
 - Later, the **BeanFactory** uses that `BeanDefinition` to create the actual bean.
 
-# Bean Creation & Bean Lifecycle
+# Bean Lifecycle
+
+Bean Lifecycle = how Spring **creates, initializes, uses, and destroys** a bean.
 
 ```java
 @Component
-class EmployeeService {
+class PaymentService {
 
     @PostConstruct
     public void init() {
-        System.out.println("EmployeeService initialized.");
+        System.out.println("Bean Initialized");   // dependencies are already injected here
+    }
+
+    public void pay() {
+        System.out.println("Payment Processing");
     }
 
     @PreDestroy
     public void destroy() {
-        System.out.println("EmployeeService destroyed.");
+        System.out.println("Bean Destroyed");
     }
 }
 ```
 
-Lifecycle:
-
 ```text
-BeanDefinition
-      ↓
-Create object
-      ↓
-Dependency Injection
-      ↓
-Aware callbacks
-      ↓
-BeanPostProcessor → before
-      ↓
-@PostConstruct
-      ↓
-BeanPostProcessor → after
-      ↓
-Ready to use
-      ↓
-Application shutdown
-      ↓
-@PreDestroy
-      ↓
-Bean destroyed
+BeanDefinition → Create object → Inject dependencies → Aware callbacks
+   → BeanPostProcessor (before) → Init callbacks → BeanPostProcessor (after)
+   → Ready to use → Application shutdown → Destroy callbacks
 ```
 
-**1. BeanDefinition exists**
+| Step | What Happens | Hook / Example |
+|------|--------------|----------------|
+| 1. BeanDefinition | Component scanning registers the bean's metadata | `@Component` |
+| 2. Instantiation | `BeanFactory` creates the object | Constructor |
+| 3. Dependency Injection | Dependencies are injected | `@Autowired`, `@Value` |
+| 4. Aware callbacks | Bean receives container info (only if implemented) | `BeanNameAware`, `ApplicationContextAware` |
+| 5. BeanPostProcessor → before | `postProcessBeforeInitialization()` | Validation / custom logic |
+| 6. Initialization | Init callbacks, in this order | `@PostConstruct` → `afterPropertiesSet()` → `@Bean(initMethod)` |
+| 7. BeanPostProcessor → after | `postProcessAfterInitialization()` — may return a **proxy** instead of the original bean | `@Transactional`, `@Async`, AOP |
+| 8. Ready | Application uses the bean | `pay()` |
+| 9. Destruction | On context shutdown, in this order | `@PreDestroy` → `destroy()` → `@Bean(destroyMethod)` |
 
-Component scanning already discovered
+**Key points:**
+- `@PostConstruct` runs **after** dependency injection, so all dependencies are available inside it.
+- For **Prototype** beans, Spring does not manage destruction — `@PreDestroy` is **not** called, so clean up yourself.
+
+## Custom BeanPostProcessor
+
+A `BeanPostProcessor` is itself a bean; its methods are called for **every bean** Spring creates in that `ApplicationContext`.
 
 ```java
 @Component
-class EmployeeService
-```
+class PaymentService {
 
-and register its `BeanDefinition`.
-
-**2. Object is created** : **BeanFactory** creates an Object.
-
-**3. Dependency Injection** : The **BeanFactory** injects dependencies into the created object.
-
-**4. Initialization callbacks** : Spring executes `@PostConstruct`.
-
-**5. BeanPostProcessor** : Spring allows `BeanPostProcessor` to modify/process the beans. Spring uses it for `@Autowired`, `@Value`, `@Async`, `@Transactional`, AOP proxies.
-
-**6. Bean is Ready**
-
-**7. Shutdown** : Spring calls `@PreDestroy` and destroys the bean.
-
-**Note :** For a **Prototype** bean, Spring created the object but generally does not manage its destruction, so you shouldn't rely on `@PreDestroy` for prototype cleanup.
-
-We can create a class implementing `BeanPostProcessor` to customize the initialization and destruction of beans. For example:
-
-```java
-@Component
-class UserService { }
-
-@Component
-class OrderService { }
-
-@Component
-class PaymentService { 
-    
     @Value("${payment.api-key}")
     private String apiKey;
 
@@ -234,8 +207,6 @@ class PaymentService {
 }
 ```
 
-`MyProcessor` itself is registered as a Spring bean, its methods are called for every bean that Spring creates in that `ApplicationContext`.
-
 ```java
 @Component
 class MyProcessor implements BeanPostProcessor {
@@ -244,14 +215,10 @@ class MyProcessor implements BeanPostProcessor {
     public Object postProcessBeforeInitialization(Object bean, String name) {
         System.out.println("Before: " + name);
 
-        if (bean instanceof PaymentService service) {
-            // validate before @PostConstruct
-            // Can validate @Autowired, @Value
-            if (service.getApiKey() == null) {
-                throw new RuntimeException("API key is missing");
-            }
+        // Runs before @PostConstruct — can validate @Autowired / @Value fields
+        if (bean instanceof PaymentService service && service.getApiKey() == null) {
+            throw new RuntimeException("API key is missing");
         }
-
         return bean;
     }
 
@@ -259,13 +226,70 @@ class MyProcessor implements BeanPostProcessor {
     public Object postProcessAfterInitialization(Object bean, String name) {
         System.out.println("After: " + name);
 
-        // Can create proxies or wrap the bean with additional behaviour
-        // Spring use this to implements @Async, @Transactional, AOP proxies
-
+        // Can wrap the bean in a proxy with extra behaviour
+        // Spring uses this to implement @Async, @Transactional, AOP proxies
         return bean;
     }
 }
 ```
+
+---
+
+# Bean Scopes
+
+Scope = **how many instances** Spring creates for a bean and **how long** they live.
+
+| Scope | Instances | Annotation | Example Use |
+|-------|-----------|------------|-------------|
+| **Singleton** (default) | 1 per IoC container | `@Scope("singleton")` or nothing | Stateless services, repositories |
+| **Prototype** | New one every time it is requested from the container | `@Scope("prototype")` | Separate object per operation |
+| **Request** | 1 per HTTP request | `@RequestScope` | Request-specific user info |
+| **Session** | 1 per HTTP session | `@SessionScope` | Shopping cart |
+| **Application** | 1 per `ServletContext` | `@ApplicationScope` | Data shared across the web app |
+| **WebSocket** | 1 per WebSocket session | `@Scope("websocket")` | Chat session data |
+
+```java
+@Component
+@Scope("prototype")
+public class PaymentService { }
+```
+
+## Singleton vs Prototype
+
+| Feature | Singleton | Prototype |
+|---------|-----------|-----------|
+| Instances | One, shared by every injection | New per container lookup |
+| Default? | Yes | Must be configured |
+| `@PreDestroy` called? | Yes | No |
+| Shared between users | Yes | No (separate instances) |
+
+## Important Traps ⚠️
+
+1. **Singleton beans are NOT thread-safe** — modifying shared instance variables causes race conditions.
+   ```java
+   private int count = 0;  // ⚠️ Shared across all requests/threads
+   ```
+
+2. **Prototype injected into Singleton = created only once** (when the singleton is created), not on every method call.
+   ```java
+   @Autowired
+   private PrototypeService proto;  // Same instance every call
+   ```
+   Fix: inject `ObjectProvider<PrototypeService>` and call `getObject()` when a new instance is needed.
+
+3. **`@PreDestroy` is not called for Prototype beans.**
+
+4. **Request/Session scopes need a web-aware context** — they don't work in a non-web application.
+
+## Quick Revision
+
+✅ **Lifecycle:** Create → Inject → Initialize (`@PostConstruct`) → Ready → Destroy (`@PreDestroy`)
+
+✅ **Scope:** Lifetime + instance-sharing behaviour of a bean
+
+✅ **Default scope:** Singleton (one per container) — Prototype = new instance per lookup
+
+---
 
 # Dependency Injection Internals
 
@@ -294,6 +318,40 @@ Result: `NoUniqueBeanDefinitionException`.
 
 Solution: `@Qualifier` above the injection point or `@Primary` above the bean definition.
 
+# Circular Dependencies
+
+Circular dependency happens when **two or more beans depend on each other**.
+
+`OrderService → PaymentService → OrderService`
+
+```java
+@Service
+class OrderService {
+    @Autowired
+    private PaymentService paymentService;
+}
+
+@Service
+class PaymentService {
+    @Autowired
+    private OrderService orderService;
+}
+```
+
+## How Spring Handles It
+
+| Scenario | Result | Reason |
+|----------|--------|--------|
+| **Singleton + Setter/Field Injection** | ✅ Resolved | Spring creates the object first, then injects dependencies afterward |
+| **Constructor Injection** | ❌ Error | An object can't be constructed until its constructor arguments exist |
+| **Prototype Beans** | ❌ Error | Not cached by Spring, so it can't hand out an early reference |
+
+**Note:** Since **Spring Boot 2.6**, circular references are **blocked by default** (even field injection fails at startup) unless `spring.main.allow-circular-references=true`.
+
+**Best approach:** Avoid circular dependencies by refactoring the design (e.g., move the shared logic into a third bean).
+
+---
+
 # BeanFactory vs ApplicationContext
 
 ```text
@@ -315,7 +373,6 @@ BeanFactory +
 ```
 
 # FactoryBean
-`FactoryBean` is a special Spring interface used when you want to control how a Bean is created.
 
 ```java
 @Component
